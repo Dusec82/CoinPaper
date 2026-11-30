@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">CoinPaper</string>
+    <string name="wallpaper_description">Курсы BTC, ETH, LTC и SOL на живых обоях</string>
+</resources>
