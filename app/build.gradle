@@ -10,8 +10,8 @@ android {
         applicationId 'app.coinpaper'
         minSdk 23
         targetSdk 33
-        versionCode 4
-        versionName '3.1'
+        versionCode 5
+        versionName '3.2'
     }
 
     buildTypes {

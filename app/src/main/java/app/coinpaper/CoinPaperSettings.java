@@ -20,6 +20,7 @@ final class CoinPaperSettings {
     };
 
     static final RefreshMode[] REFRESH_MODES = {
+            new RefreshMode("1m", 60 * 1000L),
             new RefreshMode("5m", 5 * 60 * 1000L),
             new RefreshMode("15m", 15 * 60 * 1000L),
             new RefreshMode("screen", 0L)
@@ -52,7 +53,7 @@ final class CoinPaperSettings {
                 return mode;
             }
         }
-        return REFRESH_MODES[1];
+        return REFRESH_MODES[2];
     }
 
     static final class Asset {

@@ -105,11 +105,12 @@ public final class MainActivity extends Activity {
         addWithTopMargin(content, refreshLabel, 20);
 
         String[] refreshNames = {
+                "Каждую минуту",
                 "Каждые 5 минут",
                 "Каждые 15 минут",
                 "При активации экрана"
         };
-        int selectedRefresh = 1;
+        int selectedRefresh = 2;
         String savedRefresh = preferences.getString(CoinPaperSettings.KEY_REFRESH, "15m");
         for (int index = 0; index < CoinPaperSettings.REFRESH_MODES.length; index++) {
             if (CoinPaperSettings.REFRESH_MODES[index].key.equals(savedRefresh)) {

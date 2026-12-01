@@ -55,7 +55,7 @@ public final class CoinPaperWallpaperService extends WallpaperService {
 
         private CoinPaperSettings.Asset asset = CoinPaperSettings.ASSETS[0];
         private CoinPaperSettings.TimeRange timeRange = CoinPaperSettings.RANGES[2];
-        private CoinPaperSettings.RefreshMode refreshMode = CoinPaperSettings.REFRESH_MODES[1];
+        private CoinPaperSettings.RefreshMode refreshMode = CoinPaperSettings.REFRESH_MODES[2];
         private Coin coin;
         private int width;
         private int height;
@@ -81,14 +81,8 @@ public final class CoinPaperWallpaperService extends WallpaperService {
         private final BroadcastReceiver screenReceiver = new BroadcastReceiver() {
             @Override
             public void onReceive(Context context, Intent intent) {
-                if (!Intent.ACTION_SCREEN_ON.equals(intent.getAction())
-                        || !"screen".equals(refreshMode.key)) {
-                    return;
-                }
-                screenRefreshPending = true;
-                if (visible) {
-                    screenRefreshPending = false;
-                    requestRefresh(true);
+                if (Intent.ACTION_SCREEN_ON.equals(intent.getAction())) {
+                    requestScreenRefresh();
                 }
             }
         };
@@ -116,9 +110,8 @@ public final class CoinPaperWallpaperService extends WallpaperService {
             handler.removeCallbacks(periodicRefresh);
             if (visible) {
                 drawWallpaper();
-                if ("screen".equals(refreshMode.key) && screenRefreshPending) {
-                    screenRefreshPending = false;
-                    requestRefresh(true);
+                if (screenRefreshPending) {
+                    requestScreenRefresh();
                 } else {
                     requestRefresh(false);
                 }
@@ -193,6 +186,14 @@ public final class CoinPaperWallpaperService extends WallpaperService {
             }
         }
 
+        private void requestScreenRefresh() {
+            screenRefreshPending = true;
+            if (visible && !loading && !destroyed) {
+                screenRefreshPending = false;
+                requestRefresh(true);
+            }
+        }
+
         private void schedulePeriodicRefresh() {
             handler.removeCallbacks(periodicRefresh);
             if (visible && !destroyed && refreshMode.intervalMs > 0) {
@@ -235,6 +236,9 @@ public final class CoinPaperWallpaperService extends WallpaperService {
                             return;
                         }
                         loading = false;
+                        if (screenRefreshPending) {
+                            requestScreenRefresh();
+                        }
                         if (requestedVersion == configurationVersion) {
                             coin = freshCoin;
                             updatedAt = fetchedAt;
@@ -250,6 +254,9 @@ public final class CoinPaperWallpaperService extends WallpaperService {
                             return;
                         }
                         loading = false;
+                        if (screenRefreshPending) {
+                            requestScreenRefresh();
+                        }
                         if (requestedVersion == configurationVersion) {
                             if (coin == null) {
                                 message = "Нет данных. Проверьте подключение к сети.";
@@ -356,7 +363,7 @@ public final class CoinPaperWallpaperService extends WallpaperService {
                 String time = new SimpleDateFormat("HH:mm", Locale.getDefault()).format(new Date(updatedAt));
                 footer = "Обновлено " + time + "  •  CoinGecko";
             }
-            canvas.drawText(footer, width / 2f, height - dp(20), paint);
+            canvas.drawText(footer, width / 2f, height * 0.30f + dp(24), paint);
         }
 
         private void drawTrend(
@@ -433,7 +440,7 @@ public final class CoinPaperWallpaperService extends WallpaperService {
         connection.setConnectTimeout(10000);
         connection.setReadTimeout(15000);
         connection.setRequestProperty("Accept", "application/json");
-        connection.setRequestProperty("User-Agent", "CoinPaper/3.1 Android");
+        connection.setRequestProperty("User-Agent", "CoinPaper/3.2 Android");
 
         try {
             int status = connection.getResponseCode();
