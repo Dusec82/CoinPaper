@@ -298,13 +298,13 @@ public final class CoinPaperWallpaperService extends WallpaperService {
             paint.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
             paint.setTextSize(dp(28));
             paint.setColor(primary);
-            canvas.drawText(asset.symbol, side, dp(49), paint);
+            canvas.drawText(asset.symbol, side, dp(65), paint);
 
             paint.setTextAlign(Paint.Align.RIGHT);
             paint.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
             paint.setTextSize(dp(12));
             paint.setColor(secondary);
-            canvas.drawText("USD  •  " + timeRange.label, width - side, dp(46), paint);
+            canvas.drawText("USD  •  " + timeRange.label, width - side, dp(62), paint);
 
             if (coin != null) {
                 float nameY = Math.min(dp(145), height * 0.22f);
@@ -347,7 +347,7 @@ public final class CoinPaperWallpaperService extends WallpaperService {
                 canvas.drawText(message, width / 2f, height / 2f, paint);
             }
 
-            paint.setTextAlign(Paint.Align.LEFT);
+            paint.setTextAlign(Paint.Align.CENTER);
             paint.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
             paint.setTextSize(dp(11));
             paint.setColor(secondary);
@@ -356,7 +356,7 @@ public final class CoinPaperWallpaperService extends WallpaperService {
                 String time = new SimpleDateFormat("HH:mm", Locale.getDefault()).format(new Date(updatedAt));
                 footer = "Обновлено " + time + "  •  CoinGecko";
             }
-            canvas.drawText(footer, side, height - dp(19), paint);
+            canvas.drawText(footer, width / 2f, height - dp(20), paint);
         }
 
         private void drawTrend(
@@ -433,7 +433,7 @@ public final class CoinPaperWallpaperService extends WallpaperService {
         connection.setConnectTimeout(10000);
         connection.setReadTimeout(15000);
         connection.setRequestProperty("Accept", "application/json");
-        connection.setRequestProperty("User-Agent", "CoinPaper/3.0 Android");
+        connection.setRequestProperty("User-Agent", "CoinPaper/3.1 Android");
 
         try {
             int status = connection.getResponseCode();
