@@ -344,7 +344,8 @@ public final class CoinPaperWallpaperService extends WallpaperService {
                         0f,
                         (height - chartHeight) / 2f,
                         width,
-                        chartHeight
+                        chartHeight,
+                        background
                 );
             } else {
                 paint.setTextAlign(Paint.Align.CENTER);
@@ -372,7 +373,8 @@ public final class CoinPaperWallpaperService extends WallpaperService {
                 float left,
                 float top,
                 float availableWidth,
-                float availableHeight
+                float availableHeight,
+                int background
         ) {
             if (values == null || values.length < 2) {
                 return;
@@ -380,12 +382,21 @@ public final class CoinPaperWallpaperService extends WallpaperService {
 
             double minimum = Double.MAX_VALUE;
             double maximum = -Double.MAX_VALUE;
-            for (double value : values) {
-                minimum = Math.min(minimum, value);
-                maximum = Math.max(maximum, value);
+            int minimumIndex = 0;
+            int maximumIndex = 0;
+            for (int index = 0; index < values.length; index++) {
+                if (values[index] < minimum) {
+                    minimum = values[index];
+                    minimumIndex = index;
+                }
+                if (values[index] > maximum) {
+                    maximum = values[index];
+                    maximumIndex = index;
+                }
             }
             double range = maximum - minimum;
-            if (range <= 0) {
+            boolean hasRange = range > 0;
+            if (!hasRange) {
                 range = Math.max(Math.abs(maximum), 1d);
             }
 
@@ -408,6 +419,66 @@ public final class CoinPaperWallpaperService extends WallpaperService {
             paint.setColor(0xFFFFFFFF);
             canvas.drawPath(chartPath, paint);
             paint.setStyle(Paint.Style.FILL);
+
+            if (hasRange) {
+                float maximumX = left + availableWidth * maximumIndex / (values.length - 1f);
+                float minimumX = left + availableWidth * minimumIndex / (values.length - 1f);
+                float minimumY = top + availableHeight;
+                canvas.drawCircle(maximumX, top, dp(4), paint);
+                canvas.drawCircle(minimumX, minimumY, dp(4), paint);
+
+                paint.setTextAlign(Paint.Align.CENTER);
+                paint.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+                paint.setTextSize(dp(12));
+                paint.setColor(0xCCFFFFFF);
+                drawChartLabel(
+                        canvas,
+                        "Макс. " + formatPrice(maximum),
+                        maximumX,
+                        top + dp(22),
+                        left,
+                        left + availableWidth,
+                        background
+                );
+                drawChartLabel(
+                        canvas,
+                        "Мин. " + formatPrice(minimum),
+                        minimumX,
+                        minimumY - dp(12),
+                        left,
+                        left + availableWidth,
+                        background
+                );
+            }
+        }
+
+        private void drawChartLabel(
+                Canvas canvas,
+                String label,
+                float x,
+                float y,
+                float left,
+                float right,
+                int background
+        ) {
+            float halfWidth = paint.measureText(label) / 2f;
+            float labelX = Math.max(
+                    left + halfWidth + dp(8),
+                    Math.min(x, right - halfWidth - dp(8))
+            );
+            Paint.FontMetrics metrics = paint.getFontMetrics();
+            paint.setColor(background);
+            canvas.drawRoundRect(
+                    labelX - halfWidth - dp(5),
+                    y + metrics.ascent - dp(3),
+                    labelX + halfWidth + dp(5),
+                    y + metrics.descent + dp(3),
+                    dp(4),
+                    dp(4),
+                    paint
+            );
+            paint.setColor(0xCCFFFFFF);
+            canvas.drawText(label, labelX, y, paint);
         }
 
         private float dp(float value) {
@@ -440,7 +511,7 @@ public final class CoinPaperWallpaperService extends WallpaperService {
         connection.setConnectTimeout(10000);
         connection.setReadTimeout(15000);
         connection.setRequestProperty("Accept", "application/json");
-        connection.setRequestProperty("User-Agent", "CoinPaper/3.2 Android");
+        connection.setRequestProperty("User-Agent", "CoinPaper/3.3 Android");
 
         try {
             int status = connection.getResponseCode();
